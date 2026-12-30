@@ -1,16 +1,3 @@
-diff --git i/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts w/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
-index 14210b54..c1bf67ce 100644
---- i/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
-+++ w/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
-@@ -2239,7 +2239,7 @@ configurationRegistry.registerConfiguration({
- 		[ChatAIDisabledSettingId]: {
- 			type: 'boolean',
- 			description: nls.localize('chat.disableAIFeatures', "Disable and hide built-in AI features provided by GitHub Copilot, including chat and inline suggestions."),
--			default: false,
-+			default: true,
- 			scope: ConfigurationScope.WINDOW,
- 		},
- 		[ChatConfiguration.CopilotCliCommandEnabled]: {
 diff --git i/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts w/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
 index 067580a4..dfa4bb83 100644
 --- i/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
