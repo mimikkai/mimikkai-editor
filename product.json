@@ -346,9 +346,20 @@
       "terminalDataWriteEvent",
       "devDeviceId"
     ],
+    "MimikkAi.mimikkai-connect": [
+      "chatProvider",
+      "languageModelCapabilities",
+      "languageModelPricing",
+      "languageModelProxy",
+      "languageModelSystem",
+      "languageModelThinkingPart",
+      "languageModelToolResultAudience",
+      "languageModelToolSupportsModel"
+    ],
     "GitHub.copilot-chat": [
       "agentSessionsWorkspace",
       "agentsWindowConfiguration",
+      "authIssuers",
       "interactive",
       "terminalDataWriteEvent",
       "terminalExecuteCommandEvent",
@@ -388,6 +399,7 @@
       "chatReferenceBinaryData",
       "languageModelSystem",
       "languageModelCapabilities",
+      "languageModelRateLimit",
       "languageModelThinkingPart",
       "languageModelToolSupportsModel",
       "chatStatusItem",

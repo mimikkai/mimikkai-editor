@@ -1,0 +1,81 @@
+diff --git a/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts b/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
+--- a/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
+@@ -174,6 +174,7 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
+ 				if (this._isDisabledGlobally({ id: this._chatExtensionId })) {
+ 					// User had specifically disabled the chat extension to disable AI features
+-					if (this.configurationService.getValue(ChatAIDisabledSettingId) !== true) {
++					const setting = this.configurationService.inspect<boolean>(ChatAIDisabledSettingId);
++					if (setting.value !== true && setting.userValue === undefined && setting.workspaceValue === undefined && setting.workspaceFolderValue === undefined) {
+ 						// Honor that choice by disabling AI features
+ 						this.logService.debug('Disabling AI features because builtin chat extension is disabled');
+ 						this.configurationService.updateValue(ChatAIDisabledSettingId, true)
+@@ -181,14 +181,6 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
+ 							.catch(err => this.logService.error('Failed to update chat.disableAIFeatures setting during builtin chat extension enablement migration', err));
+ 					}
+ 				}
+-			} else {
+-				try {
+-					// User has not used chat features before so avoid activating the chat extension by disabling it
+-					this.logService.debug('Disabling builtin chat extension as chat set up is not completed');
+-					this._disableExtension({ id: this._chatExtensionId });
+-				} catch (error) {
+-					this.logService.error('Failed to disable builtin chat extension during enablement migration', error);
+-				}
+ 			}
+ 		}
+ 	}
+diff --git a/src/vs/workbench/services/extensionManagement/test/browser/extensionEnablementService.test.ts b/src/vs/workbench/services/extensionManagement/test/browser/extensionEnablementService.test.ts
+--- a/src/vs/workbench/services/extensionManagement/test/browser/extensionEnablementService.test.ts
++++ b/src/vs/workbench/services/extensionManagement/test/browser/extensionEnablementService.test.ts
+@@ -1195,4 +1195,4 @@ suite('ExtensionEnablementService Test', () => {
+-	test('test chat extension is disabled on profile switch when setup is not completed', async () => {
++	test('chat extension preserves its enablement when setup is not completed', async () => {
+ 		const chatExtensionId = productService.defaultChatAgent!.chatExtensionId;
+ 		const chatExtension = aLocalExtension(chatExtensionId, undefined, ExtensionType.System);
+ 		installed.push(chatExtension);
+@@ -1211,12 +1211,12 @@ suite('ExtensionEnablementService Test', () => {
+ 		testObject = disposableStore.add(new TestExtensionEnablementService(instantiationService, chatEntitlementService));
+ 		await testObject.waitUntilInitialized();
+ 
+-		// Chat extension should be disabled after initial setup
+-		assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
++		// A fresh profile keeps the built-in chat extension enabled.
++		assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.EnabledGlobally);
+ 
+-		// Enable the chat extension to simulate it being enabled in a previous profile
+-		await testObject.setEnablement([chatExtension], EnablementState.EnabledGlobally);
+-		assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.EnabledGlobally);
++		// Preserve an explicit user choice to disable it.
++		await testObject.setEnablement([chatExtension], EnablementState.DisabledGlobally);
++		assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
+ 
+-		// Simulate switching to a fresh profile by clearing the migration flag
++		// Simulate rerunning the migration in this profile.
+ 		storageService = instantiationService.get(IStorageService);
+@@ -1224,7 +1224,24 @@ suite('ExtensionEnablementService Test', () => {
+ 		storageService.store('builtinChatExtensionEnablementMigration', false, StorageScope.PROFILE, StorageTarget.MACHINE);
+ 
+-		// Chat extension should be disabled again after computing enablement state
++		// The migration must not undo the explicit disablement.
+ 		assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
+ 	});
+ 
++	test('chat migration does not override an explicit AI setting', async () => {
++		const chatExtension = aLocalExtension(productService.defaultChatAgent!.chatExtensionId, undefined, ExtensionType.System);
++		installed.push(chatExtension);
++		await testObject.setEnablement([chatExtension], EnablementState.DisabledGlobally);
++		const configurationService = instantiationService.get(IConfigurationService) as TestConfigurationService;
++		await configurationService.setUserConfiguration('chat.disableAIFeatures', false);
++		const updateValue = sinon.spy(configurationService, 'updateValue');
++		const storageService = instantiationService.get(IStorageService);
++		storageService.store('builtinChatExtensionEnablementMigration', false, StorageScope.PROFILE, StorageTarget.MACHINE);
++		const chatEntitlementService = new TestChatEntitlementService();
++		chatEntitlementService.context = new Lazy(() => ({ state: { completed: true }, onDidChange: Event.None })) as unknown as Lazy<ChatEntitlementContext>;
++		const service = disposableStore.add(new TestExtensionEnablementService(instantiationService, chatEntitlementService));
++		await service.waitUntilInitialized();
++		assert.strictEqual(updateValue.called, false);
++		assert.strictEqual(service.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
++	});
++
+ 	test('test extension is disabled by allowed list', async () => {

@@ -1,0 +1,35 @@
+diff --git a/src/vs/platform/dialogs/electron-browser/dialog.ts b/src/vs/platform/dialogs/electron-browser/dialog.ts
+index 71d2a8a..d1b7b6e 100644
+--- a/src/vs/platform/dialogs/electron-browser/dialog.ts
++++ b/src/vs/platform/dialogs/electron-browser/dialog.ts
+@@ -39,7 +39,7 @@ export function createNativeAboutDialogDetails(productService: IProductService,
+ 			copilotRuntimeVersion,
+ 			copilotSdkVersion,
+ 			`${osProps.type} ${osProps.arch} ${osProps.release}${isLinuxSnap ? ' snap' : ''}`
+-		);
++		) + '\n\n' + localize('aboutLicense', "MimikkAI Editor source code: Licensed under the MIT License\n{0}\nThird-party components may be licensed separately.", productService.licenseUrl);
+ 	};
+ 
+ 	const details = getDetails(true);
+diff --git a/src/vs/platform/dialogs/test/electron-browser/dialog.test.ts b/src/vs/platform/dialogs/test/electron-browser/dialog.test.ts
+index a3fd3df..db6f2f2 100644
+--- a/src/vs/platform/dialogs/test/electron-browser/dialog.test.ts
++++ b/src/vs/platform/dialogs/test/electron-browser/dialog.test.ts
+@@ -37,6 +37,17 @@ suite('Dialog', () => {
+ 		};
+ 	}
+ 
++	test('includes the source license in displayed and copied details', () => {
++		const licenseUrl = 'https://raw.githubusercontent.com/mimikkai/mimikkai-editor/refs/heads/main/LICENSE';
++		const productService: IProductService = { _serviceBrand: undefined, ...product, licenseUrl };
++		const { details, detailsToCopy } = createNativeAboutDialogDetails(productService, osProperties);
++		for (const text of [details, detailsToCopy]) {
++			assert.ok(text.includes('MimikkAI Editor source code: Licensed under the MIT License'));
++			assert.ok(text.includes(licenseUrl));
++			assert.ok(text.includes('Third-party components may be licensed separately.'));
++		}
++	});
++
+ 	test('formats Copilot canary versions', () => {
+ 		assert.deepStrictEqual(
+ 			getCopilotVersionLines('1.0.84-canary.70.gdb75d0d.unsigned', '0.1.23-canary.45.gabcdef.unsigned'),

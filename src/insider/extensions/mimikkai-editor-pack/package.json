@@ -11,6 +11,9 @@
   "categories": [
     "Extension Packs"
   ],
+  "extensionPack": [
+    "MimikkAi.mimikkai-editor-extension-pack"
+  ],
   "activationEvents": [
     "onStartupFinished"
   ],
