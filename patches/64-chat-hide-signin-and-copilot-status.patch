@@ -1,0 +1,47 @@
+diff --git i/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts w/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
+--- i/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
++++ w/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts
+@@ -2439,5 +2439,5 @@ configurationRegistry.registerConfiguration({
+ 		[ChatConfiguration.TitleBarSignInEnabled]: {
+ 			type: 'boolean',
+ 			description: nls.localize('chat.titleBar.signIn.enabled', "Controls whether the Copilot Sign In button is shown in the title bar when signed out. When disabled, the Sign In affordance falls back to the status bar."),
+-			default: true,
++			default: false,
+ 		},
+diff --git i/src/vs/workbench/browser/parts/statusbar/statusbarModel.ts w/src/vs/workbench/browser/parts/statusbar/statusbarModel.ts
+--- i/src/vs/workbench/browser/parts/statusbar/statusbarModel.ts
++++ w/src/vs/workbench/browser/parts/statusbar/statusbarModel.ts
+@@ -46,10 +46,13 @@ export class StatusbarViewModel extends Disposable {
+ 	private restoreState(): void {
+ 		const hiddenRaw = this.storageService.get(StatusbarViewModel.HIDDEN_ENTRIES_KEY, StorageScope.PROFILE);
+ 		if (hiddenRaw) {
+ 			try {
+ 				this.hidden = new Set(JSON.parse(hiddenRaw));
+ 			} catch (error) {
+ 				// ignore parsing errors
+ 			}
+-		}
++		} else {
++			// New profiles start with the Copilot status item hidden; it can be re-shown from its context menu.
++			this.hidden = new Set(['chat.statusBarEntry']);
++		}
+ 	}
+@@ -246,7 +249,7 @@ export class StatusbarViewModel extends Disposable {
+ 	private saveState(): void {
+ 		if (this.hidden.size > 0) {
+ 			this.storageService.store(StatusbarViewModel.HIDDEN_ENTRIES_KEY, JSON.stringify(Array.from(this.hidden.values())), StorageScope.PROFILE, StorageTarget.USER);
+ 		} else {
+-			this.storageService.remove(StatusbarViewModel.HIDDEN_ENTRIES_KEY, StorageScope.PROFILE);
++			this.storageService.store(StatusbarViewModel.HIDDEN_ENTRIES_KEY, '[]', StorageScope.PROFILE, StorageTarget.USER);
+ 		}
+ 	}
+diff --git i/src/vs/workbench/browser/parts/globalCompositeBar.ts w/src/vs/workbench/browser/parts/globalCompositeBar.ts
+--- i/src/vs/workbench/browser/parts/globalCompositeBar.ts
++++ w/src/vs/workbench/browser/parts/globalCompositeBar.ts
+@@ -860,5 +863,5 @@ function simpleActivityContextMenuActions(storageService: IStorageService, isAcco
+ }
+ 
+ export function isAccountsActionVisible(storageService: IStorageService): boolean {
+-	return storageService.getBoolean(AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY, StorageScope.PROFILE, true);
++	return storageService.getBoolean(AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY, StorageScope.PROFILE, false);
+ }
