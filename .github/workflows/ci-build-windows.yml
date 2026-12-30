@@ -9,6 +9,13 @@ on:
       checkout_pr:
         type: string
         description: Checkout PR
+      quality:
+        type: choice
+        description: Build quality
+        options:
+          - insider
+          - stable
+        default: insider
   push:
     branches:
       - master
@@ -23,13 +30,13 @@ on:
 
 env:
   APP_NAME: MimikkAI Editor
-  BINARY_NAME: ${{ (github.ref == 'refs/heads/insider' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'insider')) && 'mimikkai-editor-insiders' || 'mimikkai-editor' }}
+  BINARY_NAME: ${{ ((github.event_name == 'workflow_dispatch' && inputs.quality == 'insider') || (github.event_name != 'workflow_dispatch' && (github.ref == 'refs/heads/insider' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'insider')))) && 'mimikkai-editor-insiders' || 'mimikkai-editor' }}
   FOSS_BUILD: no
   GH_REPO_PATH: ${{ github.repository }}
   GITHUB_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.head }}
   ORG_NAME: ${{ github.repository_owner }}
   OS_NAME: windows
-  VSCODE_QUALITY: ${{ (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'insider' || 'stable' }}
+  VSCODE_QUALITY: ${{ ((github.event_name == 'workflow_dispatch' && inputs.quality == 'insider') || (github.event_name != 'workflow_dispatch' && (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))))) && 'insider' || 'stable' }}
 
 permissions: {}
 
@@ -143,7 +150,7 @@ jobs:
 
       - name: Build
         env:
-          DISABLE_MSI: ${{ vars[format('DISABLE_{0}_MSI', ((github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'))] }}
+          DISABLE_MSI: ${{ vars[format('DISABLE_{0}_MSI', (((github.event_name == 'workflow_dispatch' && inputs.quality == 'insider') || (github.event_name != 'workflow_dispatch' && (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))))) && 'INSIDER' || 'STABLE'))] }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           npm_config_arch: ${{ matrix.vscode_arch }}
           npm_config_target_arch: ${{ matrix.vscode_arch }}
