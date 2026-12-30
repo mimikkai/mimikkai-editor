@@ -3,8 +3,8 @@
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0" y="0" width="1024" height="1024" viewBox="0, 0, 100, 100">
   <defs>
     <linearGradient id="Gradient_1" gradientUnits="userSpaceOnUse" x1="-0.003" y1="1.302" x2="96.665" y2="94.573">
-      <stop offset="0" stop-color="#62A0EA"/>
-      <stop offset="1" stop-color="#1A5FB4"/>
+      <stop offset="0" stop-color="#DC8ADD"/>
+      <stop offset="1" stop-color="#613583"/>
     </linearGradient>
     <linearGradient id="Gradient_2" gradientUnits="userSpaceOnUse" x1="55.473" y1="106.34" x2="55.473" y2="82.148" gradientTransform="matrix(3.983, 0, 0, 3.983, -219.133, -327.2)">
       <stop offset="0" stop-color="#E6E6E6"/>

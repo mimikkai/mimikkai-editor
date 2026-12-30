@@ -94,8 +94,8 @@ if [[ "${SHOULD_BUILD_DMG}" != "no" ]]; then
 fi
 
 if [[ "${SHOULD_BUILD_SRC}" == "yes" ]]; then
-  git archive --format tar.gz --output="./assets/${APP_NAME}-${RELEASE_VERSION}-src.tar.gz" HEAD
-  git archive --format zip --output="./assets/${APP_NAME}-${RELEASE_VERSION}-src.zip" HEAD
+  git archive --format tar.gz --output="./assets/${PACKAGE_NAME_HYPHEN_UPPER}-${RELEASE_VERSION}-src.tar.gz" HEAD
+  git archive --format zip --output="./assets/${PACKAGE_NAME_HYPHEN_UPPER}-${RELEASE_VERSION}-src.zip" HEAD
 fi
 
 if [[ -n "${CERTIFICATE_OSX_P12_DATA}" ]]; then

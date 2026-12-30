@@ -10,7 +10,7 @@ index 14210b54..c1bf67ce 100644
 +			default: true,
  			scope: ConfigurationScope.WINDOW,
  		},
- 		[ChatConfiguration.TitleBarSignInEnabled]: {
+ 		[ChatConfiguration.CopilotCliCommandEnabled]: {
 diff --git i/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts w/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
 index 067580a4..dfa4bb83 100644
 --- i/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts

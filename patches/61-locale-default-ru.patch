@@ -1,9 +1,9 @@
-diff --git i/src/main.ts w/src/main.ts
+diff --git i/src/mainImpl.ts w/src/mainImpl.ts
 index 085290b..15f9d83 100644
---- i/src/main.ts
-+++ w/src/main.ts
+--- i/src/mainImpl.ts
++++ w/src/mainImpl.ts
 @@ -129,6 +129,7 @@ let nlsConfigurationPromise: Promise<INLSConfiguration> | undefined = undefined;
- const osLocale = processZhLocale((app.getPreferredSystemLanguages()?.[0] ?? 'en').toLowerCase());
+ perf.mark('code/didGetPreferredSystemLanguages');
  const userLocale = getUserDefinedLocale(argvConfig);
  if (userLocale) {
 +	seedLanguagePacks(userDataPath);

@@ -22,6 +22,9 @@ NAME_LONG=$(jq -r '.nameLong' ./AppDir/bin/resources/app/product.json)
 NAME_SHORT=$(jq -r '.nameShort' ./AppDir/bin/resources/app/product.json)
 NAME=$(jq -r '.applicationName' ./AppDir/bin/resources/app/product.json)
 ICON=$(jq -r '.linuxIconName' ./AppDir/bin/resources/app/product.json)
+PACKAGE_NAME_EMPTY_UPPER=$( echo "${APP_NAME}" | sed 's/ //g' )
+PACKAGE_NAME_HYPHEN_UPPER=$( echo "${APP_NAME}" | sed 's/ /-/g' )
+PACKAGE_NAME_HYPHEN_LOWER=$( echo "${PACKAGE_NAME_HYPHEN_UPPER}" | sed 's/./\L&/g' )
 URLPROTOCOL=$(jq -r '.urlProtocol' ./AppDir/bin/resources/app/product.json)
 VERSION="${RELEASE_VERSION%-insider}"
 
@@ -62,7 +65,7 @@ fi
 
 export ARCH
 export OUTPATH=./dist
-export ADD_HOOKS="self-updater.hook"
+export ADD_HOOKS="self-updater.hook:fix-namespaces.hook"
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*${ARCH}.AppImage.zsync"
 export ICON="src/${VSCODE_QUALITY}/resources/linux/code.svg"
 export DEPLOY_GTK=1
